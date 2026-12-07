@@ -8,9 +8,7 @@
   <title>JARVIS | Asistente personal</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -51,10 +49,9 @@
       margin: 0 0 8px;
     }
 
-    p {
-      color: #9eacbd;
-      line-height: 1.6;
-    }
+    h2 { font-size: 19px; margin: 0 0 12px; }
+
+    p { color: #9eacbd; line-height: 1.6; }
 
     .status {
       display: inline-block;
@@ -74,11 +71,6 @@
       background: #151d29;
     }
 
-    h2 {
-      font-size: 19px;
-      margin: 0 0 12px;
-    }
-
     .chat {
       display: flex;
       gap: 8px;
@@ -96,10 +88,7 @@
       font: inherit;
     }
 
-    .chat input {
-      flex: 1;
-      width: auto;
-    }
+    .chat input { flex: 1; width: auto; }
 
     button {
       padding: 12px 16px;
@@ -123,10 +112,7 @@
       border: 1px solid #75404a;
     }
 
-    button:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
+    button:disabled { opacity: 0.6; cursor: wait; }
 
     #response {
       min-height: 48px;
@@ -137,15 +123,9 @@
       color: #edf2f7;
     }
 
-    .hint {
-      font-size: 13px;
-      color: #9eacbd;
-    }
+    .hint { font-size: 13px; color: #9eacbd; }
 
-    .memory-form {
-      display: grid;
-      gap: 12px;
-    }
+    .memory-form { display: grid; gap: 12px; }
 
     .memory-item {
       padding: 14px 0;
@@ -153,9 +133,7 @@
       overflow-wrap: anywhere;
     }
 
-    .memory-item:last-child {
-      border-bottom: 0;
-    }
+    .memory-item:last-child { border-bottom: 0; }
 
     .memory-category {
       color: #55c9d8;
@@ -174,14 +152,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .memory-actions button {
-      padding: 8px 12px;
-      font-size: 12px;
-    }
+    .memory-actions button { padding: 8px 12px; font-size: 12px; }
 
-    #memory-status {
+    #memory-status, #pending-status {
       min-height: 20px;
       font-size: 13px;
       overflow-wrap: anywhere;
@@ -194,26 +170,16 @@
       color: #718096;
     }
 
+    .login-panel { max-width: 480px; margin: 0 auto; }
+    .login-panel form { display: grid; gap: 12px; }
+    .section-heading { margin: 18px 0 8px; }
+
     @media (max-width: 520px) {
-      body {
-        padding: 14px;
-      }
-
-      main {
-        margin-top: 18px;
-      }
-
-      .chat {
-        flex-direction: column;
-      }
-
-      .chat input {
-        width: 100%;
-      }
-
-      .panel {
-        padding: 16px;
-      }
+      body { padding: 14px; }
+      main { margin-top: 18px; }
+      .chat { flex-direction: column; }
+      .chat input { width: 100%; }
+      .panel { padding: 16px; }
     }
   </style>
 </head>
@@ -224,105 +190,152 @@
       <div class="orb" aria-hidden="true">J</div>
       <h1>JARVIS</h1>
       <p>Tu asistente personal, en construcción.</p>
-      <div class="status" id="status">CONECTANDO</div>
+      <div class="status" id="status">ESPERANDO ACCESO</div>
     </header>
 
-    <section class="panel" aria-labelledby="chat-title">
-      <h2 id="chat-title">Conversación</h2>
+    <section class="panel login-panel" id="login-panel">
+      <h2>Acceso privado</h2>
+      <p>Introduce la contraseña de acceso que configuraste en Cloudflare.</p>
 
-      <form id="chat-form" class="chat">
+      <form id="login-form">
+        <label for="access-password">Contraseña de acceso</label>
         <input
-          id="message"
-          type="text"
-          placeholder="Escribe o dicta tu mensaje..."
-          aria-label="Mensaje para JARVIS"
-          maxlength="2000"
+          id="access-password"
+          type="password"
+          autocomplete="current-password"
+          maxlength="300"
           required
+          placeholder="Introduce tu contraseña"
         >
-        <button id="voice-button" class="secondary" type="button">
-          🎙️ Hablar
-        </button>
-        <button id="send-button" type="submit">Enviar</button>
+        <button id="login-button" type="submit">Conectar con JARVIS</button>
       </form>
 
-      <p id="response" aria-live="polite">
-        Hola. Soy JARVIS. ¿En qué puedo ayudarte?
-      </p>
-      <p class="hint">
-        La conversación se guarda para recuperarla en futuras visitas desde
-        este navegador.
-      </p>
+      <p id="login-status" class="hint" aria-live="polite"></p>
     </section>
 
-    <section class="panel" aria-labelledby="memory-title">
-      <h2 id="memory-title">Memoria personal</h2>
-      <p>
-        Guarda información que quieras que JARVIS recuerde en futuras
-        conversaciones: preferencias, objetivos, datos personales o proyectos.
-      </p>
+    <div id="app" hidden>
+      <section class="panel" aria-labelledby="chat-title">
+        <h2 id="chat-title">Conversación</h2>
 
-      <form id="memory-form" class="memory-form">
-        <label for="memory-category">Categoría</label>
-        <select id="memory-category" required>
-          <option value="perfil">Perfil personal</option>
-          <option value="preferencias">Preferencias</option>
-          <option value="objetivos">Objetivos</option>
-          <option value="proyectos">Proyectos</option>
-          <option value="trabajo">Trabajo y estudios</option>
-          <option value="otros">Otros</option>
-        </select>
+        <form id="chat-form" class="chat">
+          <input
+            id="message"
+            type="text"
+            placeholder="Escribe o dicta tu mensaje..."
+            aria-label="Mensaje para JARVIS"
+            maxlength="2000"
+            required
+          >
+          <button id="voice-button" class="secondary" type="button">
+            🎙️ Hablar
+          </button>
+          <button id="send-button" type="submit">Enviar</button>
+        </form>
 
-        <label for="memory-content">¿Qué quieres que recuerde?</label>
-        <textarea
-          id="memory-content"
-          rows="3"
-          maxlength="1000"
-          placeholder="Ej.: Prefiero explicaciones paso a paso."
-          required
-        ></textarea>
+        <p id="response" aria-live="polite">
+          Hola. Soy JARVIS. ¿En qué puedo ayudarte?
+        </p>
+        <p class="hint">
+          El historial de esta conversación se conserva en Cloudflare D1.
+        </p>
+      </section>
 
-        <label for="memory-importance">Importancia</label>
-        <select id="memory-importance">
-          <option value="3">Normal</option>
-          <option value="4">Alta</option>
-          <option value="5">Esencial</option>
-          <option value="1">Baja</option>
-          <option value="2">Moderada</option>
-        </select>
+      <section class="panel" aria-labelledby="pending-title">
+        <h2 id="pending-title">Recuerdos propuestos</h2>
+        <p>
+          JARVIS puede detectar preferencias, objetivos o proyectos que quizá
+          convenga recordar. Revisa las propuestas antes de aceptarlas.
+        </p>
+        <p id="pending-status" aria-live="polite"></p>
+        <div id="pending-list" aria-live="polite">
+          <p class="hint">Cargando propuestas...</p>
+        </div>
+      </section>
 
-        <button id="save-memory-button" type="submit">
-          Guardar recuerdo
+      <section class="panel" aria-labelledby="memory-title">
+        <h2 id="memory-title">Memoria personal</h2>
+        <p>
+          También puedes guardar directamente preferencias, objetivos o
+          proyectos que quieras conservar.
+        </p>
+
+        <form id="memory-form" class="memory-form">
+          <label for="memory-category">Categoría</label>
+          <select id="memory-category" required>
+            <option value="perfil">Perfil personal</option>
+            <option value="preferencia">Preferencias</option>
+            <option value="objetivo">Objetivos</option>
+            <option value="proyecto">Proyectos</option>
+            <option value="trabajo">Trabajo y estudios</option>
+            <option value="otro">Otros</option>
+          </select>
+
+          <label for="memory-content">¿Qué quieres que recuerde?</label>
+          <textarea
+            id="memory-content"
+            rows="3"
+            maxlength="500"
+            placeholder="Ej.: Prefiero explicaciones paso a paso."
+            required
+          ></textarea>
+
+          <label for="memory-importance">Importancia</label>
+          <select id="memory-importance">
+            <option value="3">Normal</option>
+            <option value="4">Alta</option>
+            <option value="5">Esencial</option>
+            <option value="1">Baja</option>
+            <option value="2">Moderada</option>
+          </select>
+
+          <button id="save-memory-button" type="submit">Guardar recuerdo</button>
+        </form>
+
+        <p id="memory-status" aria-live="polite"></p>
+
+        <div class="memory-actions">
+          <h2 class="section-heading">Recuerdos guardados</h2>
+          <button id="refresh-memories" class="secondary" type="button">
+            Actualizar
+          </button>
+        </div>
+
+        <div id="memory-list" aria-live="polite">
+          <p class="hint">Cargando recuerdos...</p>
+        </div>
+      </section>
+
+      <div class="panel">
+        <button id="logout-button" class="secondary" type="button">
+          Cerrar sesión
         </button>
-      </form>
-
-      <p id="memory-status" aria-live="polite"></p>
-
-      <div class="memory-actions">
-        <h2 style="margin: 18px 0 8px;">Recuerdos guardados</h2>
-        <button id="refresh-memories" class="secondary" type="button">
-          Actualizar
-        </button>
+        <p class="hint">
+          Cerrar sesión elimina la contraseña guardada en esta pestaña.
+        </p>
       </div>
+    </div>
 
-      <div id="memory-list" aria-live="polite">
-        <p class="hint">Cargando recuerdos...</p>
-      </div>
-    </section>
-
-    <p class="footer">
-      JARVIS · Memoria persistente en Cloudflare D1
-    </p>
+    <p class="footer">JARVIS · Memoria persistente en Cloudflare D1</p>
   </main>
 
   <script>
     const API_URL = "https://jarvis-api.maxamaor.workers.dev/";
+    const TOKEN_KEY = "jarvis-access-token";
+
+    const status = document.getElementById("status");
+    const loginPanel = document.getElementById("login-panel");
+    const loginForm = document.getElementById("login-form");
+    const loginButton = document.getElementById("login-button");
+    const accessPassword = document.getElementById("access-password");
+    const loginStatus = document.getElementById("login-status");
+    const app = document.getElementById("app");
+    const logoutButton = document.getElementById("logout-button");
 
     const form = document.getElementById("chat-form");
     const message = document.getElementById("message");
     const response = document.getElementById("response");
     const sendButton = document.getElementById("send-button");
     const voiceButton = document.getElementById("voice-button");
-    const status = document.getElementById("status");
 
     const memoryForm = document.getElementById("memory-form");
     const memoryCategory = document.getElementById("memory-category");
@@ -333,33 +346,33 @@
     const memoryList = document.getElementById("memory-list");
     const refreshMemoriesButton = document.getElementById("refresh-memories");
 
+    const pendingList = document.getElementById("pending-list");
+    const pendingStatus = document.getElementById("pending-status");
+
+    let accessToken = "";
     let isProcessing = false;
     let isRecognizing = false;
     let shouldSendVoiceMessage = false;
     let recognition = null;
 
-    // Recupera el identificador estable de esta conversación.
     function getSessionId() {
       const storageKey = "jarvis-session-id";
 
       try {
-        let sessionId = localStorage.getItem(storageKey);
+        let id = localStorage.getItem(storageKey);
 
-        if (!sessionId) {
-          sessionId = (
-            typeof crypto !== "undefined" &&
-            typeof crypto.randomUUID === "function"
-          )
+        if (!id) {
+          id = typeof crypto !== "undefined" &&
+               typeof crypto.randomUUID === "function"
             ? crypto.randomUUID()
             : "session_" + Date.now() + "_" +
               Math.random().toString(36).slice(2);
 
-          localStorage.setItem(storageKey, sessionId);
+          localStorage.setItem(storageKey, id);
         }
 
-        return sessionId;
-      } catch (error) {
-        console.error("No se pudo acceder al almacenamiento:", error);
+        return id;
+      } catch {
         return "session_" + Date.now();
       }
     }
@@ -367,35 +380,104 @@
     const sessionId = getSessionId();
 
     async function apiRequest(payload) {
+      if (!accessToken) {
+        throw new Error("Primero debes iniciar sesión.");
+      }
+
       const result = await fetch(API_URL, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + accessToken
         },
-        body: JSON.stringify({
-          ...payload,
-          sessionId
-        })
+        body: JSON.stringify({ ...payload, sessionId })
       });
 
-      const data = await result.json();
+      let data;
+      try {
+        data = await result.json();
+      } catch {
+        throw new Error("El servidor devolvió una respuesta no válida.");
+      }
+
+      if (result.status === 401) {
+        logout("La sesión no está autorizada. Comprueba la contraseña.");
+        throw new Error("Acceso no autorizado.");
+      }
 
       if (!result.ok) {
-        const detail = [data.error, data.details]
-          .filter(Boolean)
-          .join(" | ");
-
-        throw new Error(detail || "Error del servidor.");
+        throw new Error(data.error || "Error del servidor.");
       }
 
       return data;
     }
 
-    function speakReply(text) {
-      if (!("speechSynthesis" in window)) {
-        status.textContent = "VOZ NO DISPONIBLE";
-        return;
+    function showApp() {
+      loginPanel.hidden = true;
+      app.hidden = false;
+      status.textContent = "VERIFICANDO ACCESO";
+    }
+
+    function logout(messageText = "") {
+      accessToken = "";
+      sessionStorage.removeItem(TOKEN_KEY);
+      app.hidden = true;
+      loginPanel.hidden = false;
+      accessPassword.value = "";
+      loginStatus.textContent = messageText;
+      status.textContent = "ESPERANDO ACCESO";
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
       }
+    }
+
+    async function connect(password) {
+      accessToken = password;
+
+      // La petición valida la contraseña en el Worker.
+      await apiRequest({ action: "list_memories" });
+
+      sessionStorage.setItem(TOKEN_KEY, password);
+      showApp();
+
+      await Promise.all([
+        loadMemories(),
+        loadPendingMemories()
+      ]);
+
+      status.textContent = "IA CONECTADA";
+      loginStatus.textContent = "";
+    }
+
+    loginForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const password = accessPassword.value;
+      if (!password) return;
+
+      loginButton.disabled = true;
+      loginStatus.textContent = "Verificando acceso...";
+
+      try {
+        await connect(password);
+      } catch (error) {
+        accessToken = "";
+        sessionStorage.removeItem(TOKEN_KEY);
+        loginStatus.textContent =
+          "No se pudo iniciar sesión: " + error.message;
+        status.textContent = "ACCESO NO VERIFICADO";
+      } finally {
+        loginButton.disabled = false;
+      }
+    });
+
+    logoutButton.addEventListener("click", function () {
+      logout("Has cerrado sesión.");
+    });
+
+    function speakReply(text) {
+      if (!("speechSynthesis" in window)) return;
 
       window.speechSynthesis.cancel();
 
@@ -409,14 +491,11 @@
       };
 
       utterance.onend = function () {
-        if (!isProcessing) {
-          status.textContent = "IA CONECTADA";
-        }
+        if (!isProcessing) status.textContent = "IA CONECTADA";
       };
 
-      utterance.onerror = function (event) {
-        console.error("Error de síntesis de voz:", event.error);
-        status.textContent = "ERROR DE VOZ";
+      utterance.onerror = function () {
+        if (!isProcessing) status.textContent = "IA CONECTADA";
       };
 
       window.speechSynthesis.speak(utterance);
@@ -424,14 +503,12 @@
 
     async function sendMessage(text) {
       text = text.trim();
-
       if (!text || isProcessing) return;
 
       isProcessing = true;
       sendButton.disabled = true;
       voiceButton.disabled = true;
       message.disabled = true;
-
       response.textContent = "JARVIS está pensando...";
       status.textContent = "PROCESANDO MENSAJE";
 
@@ -440,9 +517,7 @@
       }
 
       try {
-        const data = await apiRequest({
-          message: text
-        });
+        const data = await apiRequest({ message: text });
 
         if (typeof data.reply !== "string" || !data.reply.trim()) {
           throw new Error("El servidor no devolvió una respuesta válida.");
@@ -450,16 +525,17 @@
 
         response.textContent = data.reply;
         message.value = "";
-
         speakReply(data.reply);
+
+        // Las propuestas se actualizan después de cada respuesta.
+        await loadPendingMemories();
 
       } catch (error) {
         console.error("Error de JARVIS:", error);
-
         response.textContent =
           "No pude obtener una respuesta. Detalle: " + error.message;
 
-        status.textContent = "ERROR DE CONEXIÓN";
+        if (accessToken) status.textContent = "ERROR DE CONEXIÓN";
 
       } finally {
         isProcessing = false;
@@ -470,26 +546,21 @@
       }
     }
 
+    function createEmptyMessage(container, text) {
+      container.replaceChildren();
+      const p = document.createElement("p");
+      p.className = "hint";
+      p.textContent = text;
+      container.appendChild(p);
+    }
+
     async function loadMemories() {
-      memoryList.replaceChildren();
-
-      const loading = document.createElement("p");
-      loading.className = "hint";
-      loading.textContent = "Cargando recuerdos...";
-      memoryList.appendChild(loading);
-
       try {
-        const data = await apiRequest({
-          action: "list_memories"
-        });
-
+        const data = await apiRequest({ action: "list_memories" });
         memoryList.replaceChildren();
 
         if (!Array.isArray(data.memories) || data.memories.length === 0) {
-          const empty = document.createElement("p");
-          empty.className = "hint";
-          empty.textContent = "Todavía no has guardado recuerdos.";
-          memoryList.appendChild(empty);
+          createEmptyMessage(memoryList, "Todavía no has guardado recuerdos.");
           return;
         }
 
@@ -510,8 +581,7 @@
 
           const importance = document.createElement("span");
           importance.className = "hint";
-          importance.textContent =
-            "Importancia: " + item.importance + "/5";
+          importance.textContent = "Importancia: " + item.importance + "/5";
 
           const deleteButton = document.createElement("button");
           deleteButton.type = "button";
@@ -519,11 +589,7 @@
           deleteButton.textContent = "Eliminar";
 
           deleteButton.addEventListener("click", async function () {
-            const confirmed = window.confirm(
-              "¿Quieres eliminar este recuerdo permanentemente?"
-            );
-
-            if (!confirmed) return;
+            if (!window.confirm("¿Eliminar este recuerdo permanentemente?")) return;
 
             deleteButton.disabled = true;
 
@@ -541,8 +607,7 @@
               await loadMemories();
 
             } catch (error) {
-              memoryStatus.textContent =
-                "No se pudo eliminar: " + error.message;
+              memoryStatus.textContent = "No se pudo eliminar: " + error.message;
               deleteButton.disabled = false;
             }
           });
@@ -551,17 +616,91 @@
           container.append(category, content, actions);
           memoryList.appendChild(container);
         }
-
       } catch (error) {
-        console.error("Error al cargar recuerdos:", error);
-        memoryList.replaceChildren();
+        createEmptyMessage(
+          memoryList,
+          "No se pudieron cargar los recuerdos: " + error.message
+        );
+      }
+    }
 
-        const failure = document.createElement("p");
-        failure.className = "hint";
-        failure.textContent =
-          "No se pudieron cargar los recuerdos: " + error.message;
+    async function loadPendingMemories() {
+      try {
+        const data = await apiRequest({ action: "list_pending_memories" });
+        pendingList.replaceChildren();
 
-        memoryList.appendChild(failure);
+        if (!Array.isArray(data.pending) || data.pending.length === 0) {
+          createEmptyMessage(
+            pendingList,
+            "No hay propuestas pendientes de revisión."
+          );
+          return;
+        }
+
+        for (const item of data.pending) {
+          const container = document.createElement("article");
+          container.className = "memory-item";
+
+          const category = document.createElement("div");
+          category.className = "memory-category";
+          category.textContent = "Propuesta · " + item.category;
+
+          const content = document.createElement("div");
+          content.className = "memory-content";
+          content.textContent = item.content;
+
+          const reason = document.createElement("p");
+          reason.className = "hint";
+          reason.textContent = item.reason || "Posible utilidad futura.";
+
+          const actions = document.createElement("div");
+          actions.className = "memory-actions";
+
+          const accept = document.createElement("button");
+          accept.type = "button";
+          accept.textContent = "Aceptar recuerdo";
+
+          const reject = document.createElement("button");
+          reject.type = "button";
+          reject.className = "danger";
+          reject.textContent = "Rechazar";
+
+          async function resolve(decision, button) {
+            accept.disabled = true;
+            reject.disabled = true;
+
+            try {
+              const result = await apiRequest({
+                action: "resolve_pending_memory",
+                id: item.id,
+                decision
+              });
+
+              pendingStatus.textContent = result.message || "Propuesta procesada.";
+              await Promise.all([loadPendingMemories(), loadMemories()]);
+
+            } catch (error) {
+              pendingStatus.textContent =
+                "No se pudo procesar la propuesta: " + error.message;
+              button.disabled = false;
+              accept.disabled = false;
+              reject.disabled = false;
+            }
+          }
+
+          accept.addEventListener("click", () => resolve("accept", accept));
+          reject.addEventListener("click", () => resolve("reject", reject));
+
+          actions.append(accept, reject);
+          container.append(category, content, reason, actions);
+          pendingList.appendChild(container);
+        }
+      } catch (error) {
+        createEmptyMessage(
+          pendingList,
+          "No se pudieron cargar las propuestas. " +
+          "Comprueba que el Worker actualizado esté desplegado."
+        );
       }
     }
 
@@ -578,7 +717,7 @@
       memoryStatus.textContent = "Guardando recuerdo...";
 
       try {
-        await apiRequest({
+        const result = await apiRequest({
           action: "remember",
           category,
           content,
@@ -586,26 +725,25 @@
         });
 
         memoryContent.value = "";
-        memoryStatus.textContent =
-          "Recuerdo guardado. JARVIS podrá consultarlo en futuras conversaciones.";
+        memoryStatus.textContent = result.duplicate
+          ? "Ese recuerdo ya estaba guardado."
+          : "Recuerdo guardado.";
 
         await loadMemories();
 
       } catch (error) {
-        console.error("Error al guardar recuerdo:", error);
-        memoryStatus.textContent =
-          "No se pudo guardar: " + error.message;
-
+        memoryStatus.textContent = "No se pudo guardar: " + error.message;
       } finally {
         saveMemoryButton.disabled = false;
       }
     });
 
-    refreshMemoriesButton.addEventListener("click", loadMemories);
+    refreshMemoriesButton.addEventListener("click", async function () {
+      await Promise.all([loadMemories(), loadPendingMemories()]);
+    });
 
     const SpeechRecognition =
-      window.SpeechRecognition ||
-      window.webkitSpeechRecognition;
+      window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (SpeechRecognition) {
       recognition = new SpeechRecognition();
@@ -636,10 +774,7 @@
         isRecognizing = false;
         voiceButton.textContent = "🎙️ Hablar";
 
-        if (!isProcessing && status.textContent === "ESCUCHANDO TU VOZ") {
-          status.textContent = "IA CONECTADA";
-        }
-
+        if (!isProcessing && accessToken) status.textContent = "IA CONECTADA";
         shouldSendVoiceMessage = false;
       };
 
@@ -653,8 +788,7 @@
           response.textContent =
             "No tengo permiso para usar el micrófono. Revisa los permisos de Chrome.";
         } else if (event.error !== "no-speech") {
-          response.textContent =
-            "No pude reconocer la voz. Inténtalo nuevamente.";
+          response.textContent = "No pude reconocer la voz. Inténtalo de nuevo.";
         }
 
         status.textContent = "ERROR DE VOZ";
@@ -671,16 +805,12 @@
           message.value = "";
           shouldSendVoiceMessage = true;
           recognition.start();
-
         } catch (error) {
-          console.error("No se pudo iniciar el micrófono:", error);
+          console.error(error);
           shouldSendVoiceMessage = false;
-          response.textContent =
-            "No pude activar el micrófono. Inténtalo nuevamente.";
-          status.textContent = "ERROR DE VOZ";
+          response.textContent = "No pude activar el micrófono. Inténtalo de nuevo.";
         }
       });
-
     } else {
       voiceButton.addEventListener("click", function () {
         response.textContent =
@@ -693,13 +823,21 @@
       sendMessage(message.value);
     });
 
-    // Comprueba el backend y carga los recuerdos al abrir la página.
+    // Recupera el acceso solo durante la sesión actual de esta pestaña.
     async function initialize() {
+      const savedToken = sessionStorage.getItem(TOKEN_KEY);
+
+      if (!savedToken) {
+        status.textContent = "ESPERANDO ACCESO";
+        return;
+      }
+
+      loginStatus.textContent = "Restaurando sesión...";
+
       try {
-        await loadMemories();
-        status.textContent = "IA CONECTADA";
+        await connect(savedToken);
       } catch (error) {
-        status.textContent = "REVISAR CONEXIÓN";
+        logout("Tu sesión ha caducado o no se pudo validar. Introduce la contraseña.");
       }
     }
 
