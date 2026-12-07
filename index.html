@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10141c">
   <title>JARVIS | Asistente personal</title>
+
   <style>
     * {
       box-sizing: border-box;
@@ -89,10 +90,17 @@
       cursor: pointer;
     }
 
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
     #response {
       min-height: 48px;
       margin-top: 22px;
       overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      text-align: left;
     }
 
     @media (max-width: 420px) {
@@ -102,6 +110,7 @@
     }
   </style>
 </head>
+
 <body>
   <main>
     <div class="orb" aria-hidden="true">J</div>
@@ -109,7 +118,9 @@
     <h1>JARVIS</h1>
     <p>Tu asistente personal, en construcción.</p>
 
-    <div class="status">INTERFAZ INICIAL · EN DESARROLLO</div>
+    <div class="status" id="status">
+      CONECTANDO CON LA IA
+    </div>
 
     <form id="chat-form" class="chat">
       <input
@@ -117,31 +128,76 @@
         type="text"
         placeholder="Escribe tu mensaje..."
         aria-label="Mensaje para JARVIS"
+        maxlength="2000"
         required
       >
-      <button type="submit">Enviar</button>
+      <button id="send-button" type="submit">Enviar</button>
     </form>
 
     <p id="response" aria-live="polite">
-      Estoy listo para comenzar.
+      Hola. Escribe un mensaje para comenzar.
     </p>
   </main>
 
   <script>
+    const API_URL = "https://jarvis-api.maxamaor.workers.dev/";
+
     const form = document.getElementById("chat-form");
     const message = document.getElementById("message");
     const response = document.getElementById("response");
+    const button = document.getElementById("send-button");
+    const status = document.getElementById("status");
 
-    form.addEventListener("submit", function (event) {
+    form.addEventListener("submit", async function (event) {
       event.preventDefault();
 
-      if (!message.value.trim()) return;
+      const text = message.value.trim();
+      if (!text) return;
 
-      response.textContent =
-        "Mensaje recibido: " + message.value.trim() +
-        ". La conexión con la inteligencia artificial se configurará después.";
+      button.disabled = true;
+      message.disabled = true;
+      response.textContent = "JARVIS está pensando...";
+      status.textContent = "PROCESANDO MENSAJE";
 
-      message.value = "";
+      try {
+        const result = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: text
+          })
+        });
+
+        const data = await result.json();
+
+        if (!result.ok) {
+          throw new Error(data.error || "Error del servidor.");
+        }
+
+        if (typeof data.reply !== "string") {
+          throw new Error("El servidor no devolvió una respuesta válida.");
+        }
+
+        response.textContent = data.reply;
+        status.textContent = "IA CONECTADA";
+        message.value = "";
+
+      } catch (error) {
+        console.error("Error de JARVIS:", error);
+
+        response.textContent =
+          "No pude obtener una respuesta. " +
+          "Detalle: " + error.message;
+
+        status.textContent = "ERROR DE CONEXIÓN";
+
+      } finally {
+        button.disabled = false;
+        message.disabled = false;
+        message.focus();
+      }
     });
   </script>
 </body>
