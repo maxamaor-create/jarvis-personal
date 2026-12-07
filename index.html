@@ -18,15 +18,18 @@
       background: #10141c;
       color: #edf2f7;
       font-family: system-ui, sans-serif;
-      display: grid;
-      place-items: center;
       padding: 24px;
     }
 
     main {
       width: 100%;
-      max-width: 620px;
+      max-width: 760px;
+      margin: 35px auto;
+    }
+
+    .header {
       text-align: center;
+      margin-bottom: 28px;
     }
 
     .orb {
@@ -45,7 +48,7 @@
     h1 {
       letter-spacing: 7px;
       font-size: 32px;
-      margin-bottom: 8px;
+      margin: 0 0 8px;
     }
 
     p {
@@ -55,7 +58,7 @@
 
     .status {
       display: inline-block;
-      margin: 22px 0;
+      margin: 16px 0;
       padding: 8px 14px;
       border: 1px solid #334155;
       border-radius: 24px;
@@ -63,31 +66,61 @@
       color: #55c9d8;
     }
 
-    .chat {
-      margin-top: 16px;
-      display: flex;
-      gap: 8px;
+    .panel {
+      margin-top: 20px;
+      padding: 20px;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      background: #151d29;
     }
 
-    input {
+    h2 {
+      font-size: 19px;
+      margin: 0 0 12px;
+    }
+
+    .chat {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input, select, textarea {
+      width: 100%;
       min-width: 0;
-      flex: 1;
-      padding: 14px;
+      padding: 13px;
       border: 1px solid #334155;
       border-radius: 10px;
       background: #1b2431;
       color: white;
-      font-size: 15px;
+      font: inherit;
+    }
+
+    .chat input {
+      flex: 1;
+      width: auto;
     }
 
     button {
-      padding: 12px 18px;
+      padding: 12px 16px;
       border: 0;
       border-radius: 10px;
       background: #55c9d8;
       color: #10141c;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    button.secondary {
+      background: #293747;
+      color: #edf2f7;
+      border: 1px solid #405166;
+    }
+
+    button.danger {
+      background: #44252b;
+      color: #ffc7ce;
+      border: 1px solid #75404a;
     }
 
     button:disabled {
@@ -97,15 +130,89 @@
 
     #response {
       min-height: 48px;
-      margin-top: 22px;
+      margin-top: 20px;
       overflow-wrap: anywhere;
       white-space: pre-wrap;
       text-align: left;
+      color: #edf2f7;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #9eacbd;
+    }
+
+    .memory-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .memory-item {
+      padding: 14px 0;
+      border-bottom: 1px solid #334155;
+      overflow-wrap: anywhere;
+    }
+
+    .memory-item:last-child {
+      border-bottom: 0;
+    }
+
+    .memory-category {
+      color: #55c9d8;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .memory-content {
+      margin: 7px 0 12px;
+      white-space: pre-wrap;
+    }
+
+    .memory-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .memory-actions button {
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    #memory-status {
+      min-height: 20px;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12px;
+      color: #718096;
     }
 
     @media (max-width: 520px) {
+      body {
+        padding: 14px;
+      }
+
+      main {
+        margin-top: 18px;
+      }
+
       .chat {
         flex-direction: column;
+      }
+
+      .chat input {
+        width: 100%;
+      }
+
+      .panel {
+        padding: 16px;
       }
     }
   </style>
@@ -113,28 +220,97 @@
 
 <body>
   <main>
-    <div class="orb" aria-hidden="true">J</div>
+    <header class="header">
+      <div class="orb" aria-hidden="true">J</div>
+      <h1>JARVIS</h1>
+      <p>Tu asistente personal, en construcción.</p>
+      <div class="status" id="status">CONECTANDO</div>
+    </header>
 
-    <h1>JARVIS</h1>
-    <p>Tu asistente personal, en construcción.</p>
+    <section class="panel" aria-labelledby="chat-title">
+      <h2 id="chat-title">Conversación</h2>
 
-    <div class="status" id="status">IA CONECTADA</div>
+      <form id="chat-form" class="chat">
+        <input
+          id="message"
+          type="text"
+          placeholder="Escribe o dicta tu mensaje..."
+          aria-label="Mensaje para JARVIS"
+          maxlength="2000"
+          required
+        >
+        <button id="voice-button" class="secondary" type="button">
+          🎙️ Hablar
+        </button>
+        <button id="send-button" type="submit">Enviar</button>
+      </form>
 
-    <form id="chat-form" class="chat">
-      <input
-        id="message"
-        type="text"
-        placeholder="Escribe o dicta tu mensaje..."
-        aria-label="Mensaje para JARVIS"
-        maxlength="2000"
-        required
-      >
-      <button id="voice-button" type="button">🎙️ Hablar</button>
-      <button id="send-button" type="submit">Enviar</button>
-    </form>
+      <p id="response" aria-live="polite">
+        Hola. Soy JARVIS. ¿En qué puedo ayudarte?
+      </p>
+      <p class="hint">
+        La conversación se guarda para recuperarla en futuras visitas desde
+        este navegador.
+      </p>
+    </section>
 
-    <p id="response" aria-live="polite">
-      Hola, Max. Puedes escribirme o pulsar Hablar.
+    <section class="panel" aria-labelledby="memory-title">
+      <h2 id="memory-title">Memoria personal</h2>
+      <p>
+        Guarda información que quieras que JARVIS recuerde en futuras
+        conversaciones: preferencias, objetivos, datos personales o proyectos.
+      </p>
+
+      <form id="memory-form" class="memory-form">
+        <label for="memory-category">Categoría</label>
+        <select id="memory-category" required>
+          <option value="perfil">Perfil personal</option>
+          <option value="preferencias">Preferencias</option>
+          <option value="objetivos">Objetivos</option>
+          <option value="proyectos">Proyectos</option>
+          <option value="trabajo">Trabajo y estudios</option>
+          <option value="otros">Otros</option>
+        </select>
+
+        <label for="memory-content">¿Qué quieres que recuerde?</label>
+        <textarea
+          id="memory-content"
+          rows="3"
+          maxlength="1000"
+          placeholder="Ej.: Prefiero explicaciones paso a paso."
+          required
+        ></textarea>
+
+        <label for="memory-importance">Importancia</label>
+        <select id="memory-importance">
+          <option value="3">Normal</option>
+          <option value="4">Alta</option>
+          <option value="5">Esencial</option>
+          <option value="1">Baja</option>
+          <option value="2">Moderada</option>
+        </select>
+
+        <button id="save-memory-button" type="submit">
+          Guardar recuerdo
+        </button>
+      </form>
+
+      <p id="memory-status" aria-live="polite"></p>
+
+      <div class="memory-actions">
+        <h2 style="margin: 18px 0 8px;">Recuerdos guardados</h2>
+        <button id="refresh-memories" class="secondary" type="button">
+          Actualizar
+        </button>
+      </div>
+
+      <div id="memory-list" aria-live="polite">
+        <p class="hint">Cargando recuerdos...</p>
+      </div>
+    </section>
+
+    <p class="footer">
+      JARVIS · Memoria persistente en Cloudflare D1
     </p>
   </main>
 
@@ -148,14 +324,73 @@
     const voiceButton = document.getElementById("voice-button");
     const status = document.getElementById("status");
 
-    // Historial temporal de la conversación actual.
-    const conversationHistory = [];
+    const memoryForm = document.getElementById("memory-form");
+    const memoryCategory = document.getElementById("memory-category");
+    const memoryContent = document.getElementById("memory-content");
+    const memoryImportance = document.getElementById("memory-importance");
+    const saveMemoryButton = document.getElementById("save-memory-button");
+    const memoryStatus = document.getElementById("memory-status");
+    const memoryList = document.getElementById("memory-list");
+    const refreshMemoriesButton = document.getElementById("refresh-memories");
 
     let isProcessing = false;
+    let isRecognizing = false;
     let shouldSendVoiceMessage = false;
     let recognition = null;
 
-    // Lee la respuesta de JARVIS en voz alta.
+    // Recupera el identificador estable de esta conversación.
+    function getSessionId() {
+      const storageKey = "jarvis-session-id";
+
+      try {
+        let sessionId = localStorage.getItem(storageKey);
+
+        if (!sessionId) {
+          sessionId = (
+            typeof crypto !== "undefined" &&
+            typeof crypto.randomUUID === "function"
+          )
+            ? crypto.randomUUID()
+            : "session_" + Date.now() + "_" +
+              Math.random().toString(36).slice(2);
+
+          localStorage.setItem(storageKey, sessionId);
+        }
+
+        return sessionId;
+      } catch (error) {
+        console.error("No se pudo acceder al almacenamiento:", error);
+        return "session_" + Date.now();
+      }
+    }
+
+    const sessionId = getSessionId();
+
+    async function apiRequest(payload) {
+      const result = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          ...payload,
+          sessionId
+        })
+      });
+
+      const data = await result.json();
+
+      if (!result.ok) {
+        const detail = [data.error, data.details]
+          .filter(Boolean)
+          .join(" | ");
+
+        throw new Error(detail || "Error del servidor.");
+      }
+
+      return data;
+    }
+
     function speakReply(text) {
       if (!("speechSynthesis" in window)) {
         status.textContent = "VOZ NO DISPONIBLE";
@@ -187,7 +422,6 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    // Envía un mensaje escrito o dictado a la IA.
     async function sendMessage(text) {
       text = text.trim();
 
@@ -201,55 +435,22 @@
       response.textContent = "JARVIS está pensando...";
       status.textContent = "PROCESANDO MENSAJE";
 
-      // Evita que la lectura anterior interfiera con la nueva respuesta.
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
 
       try {
-        const result = await fetch(API_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            message: text,
-            history: conversationHistory
-          })
+        const data = await apiRequest({
+          message: text
         });
-
-        const data = await result.json();
-
-        if (!result.ok) {
-          const detail = [data.error, data.details]
-            .filter(Boolean)
-            .join(" | ");
-
-          throw new Error(detail || "Error del servidor.");
-        }
 
         if (typeof data.reply !== "string" || !data.reply.trim()) {
           throw new Error("El servidor no devolvió una respuesta válida.");
         }
 
-        // Guarda el intercambio para las siguientes preguntas.
-        conversationHistory.push(
-          { role: "user", content: text },
-          { role: "assistant", content: data.reply }
-        );
-
-        // Conserva los últimos 12 mensajes.
-        if (conversationHistory.length > 12) {
-          conversationHistory.splice(
-            0,
-            conversationHistory.length - 12
-          );
-        }
-
         response.textContent = data.reply;
         message.value = "";
 
-        // Esta era la llamada que faltaba.
         speakReply(data.reply);
 
       } catch (error) {
@@ -269,7 +470,139 @@
       }
     }
 
-    // Reconocimiento de voz del navegador.
+    async function loadMemories() {
+      memoryList.replaceChildren();
+
+      const loading = document.createElement("p");
+      loading.className = "hint";
+      loading.textContent = "Cargando recuerdos...";
+      memoryList.appendChild(loading);
+
+      try {
+        const data = await apiRequest({
+          action: "list_memories"
+        });
+
+        memoryList.replaceChildren();
+
+        if (!Array.isArray(data.memories) || data.memories.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "hint";
+          empty.textContent = "Todavía no has guardado recuerdos.";
+          memoryList.appendChild(empty);
+          return;
+        }
+
+        for (const item of data.memories) {
+          const container = document.createElement("article");
+          container.className = "memory-item";
+
+          const category = document.createElement("div");
+          category.className = "memory-category";
+          category.textContent = item.category;
+
+          const content = document.createElement("div");
+          content.className = "memory-content";
+          content.textContent = item.content;
+
+          const actions = document.createElement("div");
+          actions.className = "memory-actions";
+
+          const importance = document.createElement("span");
+          importance.className = "hint";
+          importance.textContent =
+            "Importancia: " + item.importance + "/5";
+
+          const deleteButton = document.createElement("button");
+          deleteButton.type = "button";
+          deleteButton.className = "danger";
+          deleteButton.textContent = "Eliminar";
+
+          deleteButton.addEventListener("click", async function () {
+            const confirmed = window.confirm(
+              "¿Quieres eliminar este recuerdo permanentemente?"
+            );
+
+            if (!confirmed) return;
+
+            deleteButton.disabled = true;
+
+            try {
+              const result = await apiRequest({
+                action: "forget",
+                id: item.id
+              });
+
+              if (!result.deleted) {
+                throw new Error("No se encontró el recuerdo.");
+              }
+
+              memoryStatus.textContent = "Recuerdo eliminado.";
+              await loadMemories();
+
+            } catch (error) {
+              memoryStatus.textContent =
+                "No se pudo eliminar: " + error.message;
+              deleteButton.disabled = false;
+            }
+          });
+
+          actions.append(importance, deleteButton);
+          container.append(category, content, actions);
+          memoryList.appendChild(container);
+        }
+
+      } catch (error) {
+        console.error("Error al cargar recuerdos:", error);
+        memoryList.replaceChildren();
+
+        const failure = document.createElement("p");
+        failure.className = "hint";
+        failure.textContent =
+          "No se pudieron cargar los recuerdos: " + error.message;
+
+        memoryList.appendChild(failure);
+      }
+    }
+
+    memoryForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const category = memoryCategory.value;
+      const content = memoryContent.value.trim();
+      const importance = Number(memoryImportance.value);
+
+      if (!content) return;
+
+      saveMemoryButton.disabled = true;
+      memoryStatus.textContent = "Guardando recuerdo...";
+
+      try {
+        await apiRequest({
+          action: "remember",
+          category,
+          content,
+          importance
+        });
+
+        memoryContent.value = "";
+        memoryStatus.textContent =
+          "Recuerdo guardado. JARVIS podrá consultarlo en futuras conversaciones.";
+
+        await loadMemories();
+
+      } catch (error) {
+        console.error("Error al guardar recuerdo:", error);
+        memoryStatus.textContent =
+          "No se pudo guardar: " + error.message;
+
+      } finally {
+        saveMemoryButton.disabled = false;
+      }
+    });
+
+    refreshMemoriesButton.addEventListener("click", loadMemories);
+
     const SpeechRecognition =
       window.SpeechRecognition ||
       window.webkitSpeechRecognition;
@@ -281,6 +614,7 @@
       recognition.interimResults = false;
 
       recognition.onstart = function () {
+        isRecognizing = true;
         voiceButton.textContent = "Escuchando...";
         status.textContent = "ESCUCHANDO TU VOZ";
         response.textContent = "Te escucho. Habla ahora.";
@@ -292,7 +626,6 @@
 
         message.value = transcript;
 
-        // Al terminar de reconocer la frase, envía el mensaje automáticamente.
         if (transcript && shouldSendVoiceMessage) {
           shouldSendVoiceMessage = false;
           sendMessage(transcript);
@@ -300,9 +633,9 @@
       };
 
       recognition.onend = function () {
+        isRecognizing = false;
         voiceButton.textContent = "🎙️ Hablar";
 
-        // Si no se obtuvo ninguna frase, vuelve al estado normal.
         if (!isProcessing && status.textContent === "ESCUCHANDO TU VOZ") {
           status.textContent = "IA CONECTADA";
         }
@@ -313,6 +646,7 @@
       recognition.onerror = function (event) {
         console.error("Error de reconocimiento:", event.error);
         shouldSendVoiceMessage = false;
+        isRecognizing = false;
         voiceButton.textContent = "🎙️ Hablar";
 
         if (event.error === "not-allowed") {
@@ -327,7 +661,7 @@
       };
 
       voiceButton.addEventListener("click", function () {
-        if (isProcessing) return;
+        if (isProcessing || isRecognizing) return;
 
         try {
           if ("speechSynthesis" in window) {
@@ -337,8 +671,10 @@
           message.value = "";
           shouldSendVoiceMessage = true;
           recognition.start();
+
         } catch (error) {
           console.error("No se pudo iniciar el micrófono:", error);
+          shouldSendVoiceMessage = false;
           response.textContent =
             "No pude activar el micrófono. Inténtalo nuevamente.";
           status.textContent = "ERROR DE VOZ";
@@ -352,11 +688,22 @@
       });
     }
 
-    // Permite enviar mensajes escritos como antes.
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       sendMessage(message.value);
     });
+
+    // Comprueba el backend y carga los recuerdos al abrir la página.
+    async function initialize() {
+      try {
+        await loadMemories();
+        status.textContent = "IA CONECTADA";
+      } catch (error) {
+        status.textContent = "REVISAR CONEXIÓN";
+      }
+    }
+
+    initialize();
   </script>
 </body>
 </html>
