@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10141c">
+  <title>JARVIS | Asistente personal</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #10141c;
+      color: #edf2f7;
+      font-family: system-ui, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    main {
+      width: 100%;
+      max-width: 620px;
+      text-align: center;
+    }
+
+    .orb {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 24px;
+      border: 2px solid #55c9d8;
+      border-radius: 50%;
+      box-shadow: 0 0 32px #55c9d833;
+      display: grid;
+      place-items: center;
+      color: #55c9d8;
+      font-size: 28px;
+    }
+
+    h1 {
+      letter-spacing: 7px;
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      color: #9eacbd;
+      line-height: 1.6;
+    }
+
+    .status {
+      display: inline-block;
+      margin: 22px 0;
+      padding: 8px 14px;
+      border: 1px solid #334155;
+      border-radius: 24px;
+      font-size: 13px;
+      color: #55c9d8;
+    }
+
+    .chat {
+      margin-top: 16px;
+      display: flex;
+      gap: 8px;
+    }
+
+    input {
+      min-width: 0;
+      flex: 1;
+      padding: 14px;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      background: #1b2431;
+      color: white;
+      font-size: 15px;
+    }
+
+    button {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: #55c9d8;
+      color: #10141c;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #response {
+      min-height: 48px;
+      margin-top: 22px;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 420px) {
+      .chat {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="orb" aria-hidden="true">J</div>
+
+    <h1>JARVIS</h1>
+    <p>Tu asistente personal, en construcción.</p>
+
+    <div class="status">INTERFAZ INICIAL · EN DESARROLLO</div>
+
+    <form id="chat-form" class="chat">
+      <input
+        id="message"
+        type="text"
+        placeholder="Escribe tu mensaje..."
+        aria-label="Mensaje para JARVIS"
+        required
+      >
+      <button type="submit">Enviar</button>
+    </form>
+
+    <p id="response" aria-live="polite">
+      Estoy listo para comenzar.
+    </p>
+  </main>
+
+  <script>
+    const form = document.getElementById("chat-form");
+    const message = document.getElementById("message");
+    const response = document.getElementById("response");
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      if (!message.value.trim()) return;
+
+      response.textContent =
+        "Mensaje recibido: " + message.value.trim() +
+        ". La conexión con la inteligencia artificial se configurará después.";
+
+      message.value = "";
+    });
+  </script>
+</body>
+</html>
