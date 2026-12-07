@@ -146,6 +146,68 @@
 
   const form = document.getElementById("chat-form");
   const message = document.getElementById("message");
+  
+const voiceButton = document.getElementById("voice-button");
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition = null;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "es-PE";
+  recognition.continuous = false;
+  recognition.interimResults = true;
+
+  recognition.onstart = function () {
+    voiceButton.textContent = "🎙️ Escuchando...";
+    status.textContent = "ESCUCHANDO TU VOZ";
+  };
+
+  recognition.onresult = function (event) {
+    let transcript = "";
+
+    for (let i = 0; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+
+    message.value = transcript;
+  };
+
+  recognition.onend = function () {
+    voiceButton.textContent = "🎙️ Hablar";
+    status.textContent = "IA CONECTADA";
+  };
+
+  recognition.onerror = function (event) {
+    console.error("Error de reconocimiento de voz:", event.error);
+
+    if (event.error === "not-allowed") {
+      response.textContent =
+        "No tengo permiso para usar el micrófono. Revisa los permisos del navegador.";
+    } else {
+      response.textContent =
+        "No pude reconocer la voz. Inténtalo nuevamente.";
+    }
+
+    status.textContent = "ERROR DE VOZ";
+  };
+
+  voiceButton.addEventListener("click", function () {
+    try {
+      recognition.start();
+    } catch (error) {
+      console.error(error);
+    }
+  });
+} else {
+  voiceButton.addEventListener("click", function () {
+    response.textContent =
+      "Tu navegador no admite esta función de reconocimiento de voz. Prueba con Google Chrome.";
+  });
+}
+
   const response = document.getElementById("response");
   const button = document.getElementById("send-button");
   const status = document.getElementById("status");
