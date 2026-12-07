@@ -103,7 +103,7 @@
       text-align: left;
     }
 
-    @media (max-width: 420px) {
+    @media (max-width: 520px) {
       .chat {
         flex-direction: column;
       }
@@ -118,192 +118,245 @@
     <h1>JARVIS</h1>
     <p>Tu asistente personal, en construcción.</p>
 
-    <div class="status" id="status">
-      CONECTANDO CON LA IA
-    </div>
+    <div class="status" id="status">IA CONECTADA</div>
 
     <form id="chat-form" class="chat">
       <input
         id="message"
         type="text"
-        placeholder="Escribe tu mensaje..."
+        placeholder="Escribe o dicta tu mensaje..."
         aria-label="Mensaje para JARVIS"
         maxlength="2000"
         required
       >
-       <button id="voice-button" type="button">🎙️ Hablar</button>
+      <button id="voice-button" type="button">🎙️ Hablar</button>
       <button id="send-button" type="submit">Enviar</button>
     </form>
 
     <p id="response" aria-live="polite">
-      Hola. Escribe un mensaje para comenzar.
+      Hola, Max. Puedes escribirme o pulsar Hablar.
     </p>
   </main>
 
- 
-<script>
-  const API_URL = "https://jarvis-api.maxamaor.workers.dev/";
+  <script>
+    const API_URL = "https://jarvis-api.maxamaor.workers.dev/";
 
-  const form = document.getElementById("chat-form");
-  const message = document.getElementById("message");
-  
-const voiceButton = document.getElementById("voice-button");
+    const form = document.getElementById("chat-form");
+    const message = document.getElementById("message");
+    const response = document.getElementById("response");
+    const sendButton = document.getElementById("send-button");
+    const voiceButton = document.getElementById("voice-button");
+    const status = document.getElementById("status");
 
-const SpeechRecognition =
-  window.SpeechRecognition || window.webkitSpeechRecognition;
+    // Historial temporal de la conversación actual.
+    const conversationHistory = [];
 
-let recognition = null;
+    let isProcessing = false;
+    let shouldSendVoiceMessage = false;
+    let recognition = null;
 
-if (SpeechRecognition) {
-  recognition = new SpeechRecognition();
-  recognition.lang = "es-PE";
-  recognition.continuous = false;
-  recognition.interimResults = true;
+    // Lee la respuesta de JARVIS en voz alta.
+    function speakReply(text) {
+      if (!("speechSynthesis" in window)) {
+        status.textContent = "VOZ NO DISPONIBLE";
+        return;
+      }
 
-  recognition.onstart = function () {
-    voiceButton.textContent = "🎙️ Escuchando...";
-    status.textContent = "ESCUCHANDO TU VOZ";
-  };
+      window.speechSynthesis.cancel();
 
-  recognition.onresult = function (event) {
-    let transcript = "";
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "es-PE";
+      utterance.rate = 1;
+      utterance.pitch = 1;
 
-    for (let i = 0; i < event.results.length; i++) {
-      transcript += event.results[i][0].transcript;
+      utterance.onstart = function () {
+        status.textContent = "JARVIS ESTÁ HABLANDO";
+      };
+
+      utterance.onend = function () {
+        if (!isProcessing) {
+          status.textContent = "IA CONECTADA";
+        }
+      };
+
+      utterance.onerror = function (event) {
+        console.error("Error de síntesis de voz:", event.error);
+        status.textContent = "ERROR DE VOZ";
+      };
+
+      window.speechSynthesis.speak(utterance);
     }
 
-    message.value = transcript;
-  };
+    // Envía un mensaje escrito o dictado a la IA.
+    async function sendMessage(text) {
+      text = text.trim();
 
-  recognition.onend = function () {
-    voiceButton.textContent = "🎙️ Hablar";
-    status.textContent = "IA CONECTADA";
-  };
+      if (!text || isProcessing) return;
 
-  recognition.onerror = function (event) {
-    console.error("Error de reconocimiento de voz:", event.error);
+      isProcessing = true;
+      sendButton.disabled = true;
+      voiceButton.disabled = true;
+      message.disabled = true;
 
-    if (event.error === "not-allowed") {
-      response.textContent =
-        "No tengo permiso para usar el micrófono. Revisa los permisos del navegador.";
-    } else {
-      response.textContent =
-        "No pude reconocer la voz. Inténtalo nuevamente.";
+      response.textContent = "JARVIS está pensando...";
+      status.textContent = "PROCESANDO MENSAJE";
+
+      // Evita que la lectura anterior interfiera con la nueva respuesta.
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      try {
+        const result = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: text,
+            history: conversationHistory
+          })
+        });
+
+        const data = await result.json();
+
+        if (!result.ok) {
+          const detail = [data.error, data.details]
+            .filter(Boolean)
+            .join(" | ");
+
+          throw new Error(detail || "Error del servidor.");
+        }
+
+        if (typeof data.reply !== "string" || !data.reply.trim()) {
+          throw new Error("El servidor no devolvió una respuesta válida.");
+        }
+
+        // Guarda el intercambio para las siguientes preguntas.
+        conversationHistory.push(
+          { role: "user", content: text },
+          { role: "assistant", content: data.reply }
+        );
+
+        // Conserva los últimos 12 mensajes.
+        if (conversationHistory.length > 12) {
+          conversationHistory.splice(
+            0,
+            conversationHistory.length - 12
+          );
+        }
+
+        response.textContent = data.reply;
+        message.value = "";
+
+        // Esta era la llamada que faltaba.
+        speakReply(data.reply);
+
+      } catch (error) {
+        console.error("Error de JARVIS:", error);
+
+        response.textContent =
+          "No pude obtener una respuesta. Detalle: " + error.message;
+
+        status.textContent = "ERROR DE CONEXIÓN";
+
+      } finally {
+        isProcessing = false;
+        sendButton.disabled = false;
+        voiceButton.disabled = false;
+        message.disabled = false;
+        message.focus();
+      }
     }
 
-    status.textContent = "ERROR DE VOZ";
-  };
+    // Reconocimiento de voz del navegador.
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
 
-  voiceButton.addEventListener("click", function () {
-    try {
-      recognition.start();
-    } catch (error) {
-      console.error(error);
-    }
-  });
-} else {
-  voiceButton.addEventListener("click", function () {
-    response.textContent =
-      "Tu navegador no admite esta función de reconocimiento de voz. Prueba con Google Chrome.";
-  });
-}
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "es-PE";
+      recognition.continuous = false;
+      recognition.interimResults = false;
 
-  const response = document.getElementById("response");
-  const button = document.getElementById("send-button");
-  const status = document.getElementById("status");
-  
-function speakReply(text) {
-  if (!("speechSynthesis" in window)) {
-    response.textContent +=
-      "\n\nTu navegador no admite la síntesis de voz.";
-    return;
-  }
+      recognition.onstart = function () {
+        voiceButton.textContent = "Escuchando...";
+        status.textContent = "ESCUCHANDO TU VOZ";
+        response.textContent = "Te escucho. Habla ahora.";
+      };
 
-  // Detiene cualquier lectura anterior.
-  window.speechSynthesis.cancel();
+      recognition.onresult = function (event) {
+        const transcript =
+          event.results[event.results.length - 1][0].transcript.trim();
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "es-PE";
-  utterance.rate = 1;
-  utterance.pitch = 1;
+        message.value = transcript;
 
-  window.speechSynthesis.speak(utterance);
-}
+        // Al terminar de reconocer la frase, envía el mensaje automáticamente.
+        if (transcript && shouldSendVoiceMessage) {
+          shouldSendVoiceMessage = false;
+          sendMessage(transcript);
+        }
+      };
 
+      recognition.onend = function () {
+        voiceButton.textContent = "🎙️ Hablar";
 
-  // Historial temporal de esta sesión.
-  const conversationHistory = [];
+        // Si no se obtuvo ninguna frase, vuelve al estado normal.
+        if (!isProcessing && status.textContent === "ESCUCHANDO TU VOZ") {
+          status.textContent = "IA CONECTADA";
+        }
 
-  form.addEventListener("submit", async function (event) {
-    event.preventDefault();
+        shouldSendVoiceMessage = false;
+      };
 
-    const text = message.value.trim();
-    if (!text) return;
+      recognition.onerror = function (event) {
+        console.error("Error de reconocimiento:", event.error);
+        shouldSendVoiceMessage = false;
+        voiceButton.textContent = "🎙️ Hablar";
 
-    button.disabled = true;
-    message.disabled = true;
-    response.textContent = "JARVIS está pensando...";
-    status.textContent = "PROCESANDO MENSAJE";
+        if (event.error === "not-allowed") {
+          response.textContent =
+            "No tengo permiso para usar el micrófono. Revisa los permisos de Chrome.";
+        } else if (event.error !== "no-speech") {
+          response.textContent =
+            "No pude reconocer la voz. Inténtalo nuevamente.";
+        }
 
-    try {
-      const result = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          message: text,
-          history: conversationHistory
-        })
+        status.textContent = "ERROR DE VOZ";
+      };
+
+      voiceButton.addEventListener("click", function () {
+        if (isProcessing) return;
+
+        try {
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
+
+          message.value = "";
+          shouldSendVoiceMessage = true;
+          recognition.start();
+        } catch (error) {
+          console.error("No se pudo iniciar el micrófono:", error);
+          response.textContent =
+            "No pude activar el micrófono. Inténtalo nuevamente.";
+          status.textContent = "ERROR DE VOZ";
+        }
       });
 
-      const data = await result.json();
-
-      if (!result.ok) {
-        const detail = [data.error, data.details]
-          .filter(Boolean)
-          .join(" | ");
-
-        throw new Error(detail || "Error del servidor.");
-      }
-
-      if (typeof data.reply !== "string" || !data.reply.trim()) {
-        throw new Error("El servidor no devolvió una respuesta válida.");
-      }
-
-      // Guardamos el intercambio solo si la respuesta fue correcta.
-      conversationHistory.push(
-        { role: "user", content: text },
-        { role: "assistant", content: data.reply }
-      );
-
-      // Conservamos los últimos 12 mensajes: aproximadamente 6 intercambios.
-      if (conversationHistory.length > 12) {
-        conversationHistory.splice(
-          0,
-          conversationHistory.length - 12
-        );
-      }
-
-      response.textContent = data.reply;
-      status.textContent = "IA CONECTADA";
-      message.value = "";
-
-    } catch (error) {
-      console.error("Error de JARVIS:", error);
-
-      response.textContent =
-        "No pude obtener una respuesta. Detalle: " + error.message;
-
-      status.textContent = "ERROR DE CONEXIÓN";
-
-    } finally {
-      button.disabled = false;
-      message.disabled = false;
-      message.focus();
+    } else {
+      voiceButton.addEventListener("click", function () {
+        response.textContent =
+          "El reconocimiento de voz no está disponible en este navegador. Prueba con Google Chrome.";
+      });
     }
-  });
-</script>
 
+    // Permite enviar mensajes escritos como antes.
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      sendMessage(message.value);
+    });
+  </script>
 </body>
 </html>
