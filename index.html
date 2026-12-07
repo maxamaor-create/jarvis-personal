@@ -211,6 +211,25 @@ if (SpeechRecognition) {
   const response = document.getElementById("response");
   const button = document.getElementById("send-button");
   const status = document.getElementById("status");
+  
+function speakReply(text) {
+  if (!("speechSynthesis" in window)) {
+    response.textContent +=
+      "\n\nTu navegador no admite la síntesis de voz.";
+    return;
+  }
+
+  // Detiene cualquier lectura anterior.
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "es-PE";
+  utterance.rate = 1;
+  utterance.pitch = 1;
+
+  window.speechSynthesis.speak(utterance);
+}
+
 
   // Historial temporal de esta sesión.
   const conversationHistory = [];
