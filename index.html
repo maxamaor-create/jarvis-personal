@@ -139,70 +139,89 @@
     </p>
   </main>
 
-  <script>
-    const API_URL = "https://jarvis-api.maxamaor.workers.dev/";
+ 
+<script>
+  const API_URL = "https://jarvis-api.maxamaor.workers.dev/";
 
-    const form = document.getElementById("chat-form");
-    const message = document.getElementById("message");
-    const response = document.getElementById("response");
-    const button = document.getElementById("send-button");
-    const status = document.getElementById("status");
+  const form = document.getElementById("chat-form");
+  const message = document.getElementById("message");
+  const response = document.getElementById("response");
+  const button = document.getElementById("send-button");
+  const status = document.getElementById("status");
 
-    form.addEventListener("submit", async function (event) {
-      event.preventDefault();
+  // Historial temporal de esta sesión.
+  const conversationHistory = [];
 
-      const text = message.value.trim();
-      if (!text) return;
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
 
-      button.disabled = true;
-      message.disabled = true;
-      response.textContent = "JARVIS está pensando...";
-      status.textContent = "PROCESANDO MENSAJE";
+    const text = message.value.trim();
+    if (!text) return;
 
-      try {
-        const result = await fetch(API_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            message: text
-          })
-        });
+    button.disabled = true;
+    message.disabled = true;
+    response.textContent = "JARVIS está pensando...";
+    status.textContent = "PROCESANDO MENSAJE";
 
-        const data = await result.json();
+    try {
+      const result = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: text,
+          history: conversationHistory
+        })
+      });
 
-        if (!result.ok) {
-          const detail = [data.error, data.details]
-            .filter(Boolean)
-            .join(" | ");
+      const data = await result.json();
 
-          throw new Error(detail || "Error del servidor.");
-        }
+      if (!result.ok) {
+        const detail = [data.error, data.details]
+          .filter(Boolean)
+          .join(" | ");
 
-        if (typeof data.reply !== "string") {
-          throw new Error("El servidor no devolvió una respuesta válida.");
-        }
-
-        response.textContent = data.reply;
-        status.textContent = "IA CONECTADA";
-        message.value = "";
-
-      } catch (error) {
-        console.error("Error de JARVIS:", error);
-
-        response.textContent =
-          "No pude obtener una respuesta. " +
-          "Detalle: " + error.message;
-
-        status.textContent = "ERROR DE CONEXIÓN";
-
-      } finally {
-        button.disabled = false;
-        message.disabled = false;
-        message.focus();
+        throw new Error(detail || "Error del servidor.");
       }
-    });
-  </script>
+
+      if (typeof data.reply !== "string" || !data.reply.trim()) {
+        throw new Error("El servidor no devolvió una respuesta válida.");
+      }
+
+      // Guardamos el intercambio solo si la respuesta fue correcta.
+      conversationHistory.push(
+        { role: "user", content: text },
+        { role: "assistant", content: data.reply }
+      );
+
+      // Conservamos los últimos 12 mensajes: aproximadamente 6 intercambios.
+      if (conversationHistory.length > 12) {
+        conversationHistory.splice(
+          0,
+          conversationHistory.length - 12
+        );
+      }
+
+      response.textContent = data.reply;
+      status.textContent = "IA CONECTADA";
+      message.value = "";
+
+    } catch (error) {
+      console.error("Error de JARVIS:", error);
+
+      response.textContent =
+        "No pude obtener una respuesta. Detalle: " + error.message;
+
+      status.textContent = "ERROR DE CONEXIÓN";
+
+    } finally {
+      button.disabled = false;
+      message.disabled = false;
+      message.focus();
+    }
+  });
+</script>
+
 </body>
 </html>
