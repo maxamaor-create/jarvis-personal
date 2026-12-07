@@ -173,7 +173,11 @@
         const data = await result.json();
 
         if (!result.ok) {
-          throw new Error(data.error || "Error del servidor.");
+          const detail = [data.error, data.details]
+            .filter(Boolean)
+            .join(" | ");
+
+          throw new Error(detail || "Error del servidor.");
         }
 
         if (typeof data.reply !== "string") {
